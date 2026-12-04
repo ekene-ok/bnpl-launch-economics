@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who should we approve? Pay-over-time launch simulator</title>
+<meta name="description" content="Try approval rules for a pay-over-time lender launching in a new country and see profit, losses and early warnings change. Made-up data.">
+<link rel="preload" href="fonts/sora-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Sora;font-weight:400;font-display:swap;src:url(fonts/sora-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Sora;font-weight:500 600;font-display:swap;src:url(fonts/sora-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bebas Neue";font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#F5EFE9,#0C0A0A);--sf:light-dark(#EDE4DC,#181413);--cd:light-dark(#FFFFFF,#221D1B);
+--ink:light-dark(#1E1715,#F3ECE7);--mu:light-dark(#6E625C,#A8998F);--ln:light-dark(#E2D7CE,#342C29);
+--ac:light-dark(#D4522A,#E0673F);--ac-ink:light-dark(#B03F1B,#F08A66);--gd:light-dark(#76581F,#C9A96E);
+--ctx:light-dark(#CFC5BC,#4A403C)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.st b{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,7vw,58px)}
+h2{font-size:30px}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px)}
+p{margin:0}
+a{color:var(--ink)}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;padding-bottom:.7rem;margin-bottom:1.8rem;border-bottom:1px solid var(--ln);font-size:.92rem}
+.mast a{font-weight:600;text-decoration:none}.mast a:hover,.mast a:focus-visible{text-decoration:underline}
+.mast span{color:var(--mu)}
+.eyebrow{color:var(--gd);font-weight:600;font-size:14px;margin-bottom:6px}
+.lede{color:var(--mu);margin-top:10px;max-width:52ch;text-wrap:pretty}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.verdict{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;align-items:start}
+.verdict .lab{color:var(--gd);font-weight:600;font-size:14px}
+.verdict h2{font-family:Sora,system-ui,sans-serif;font-weight:600;letter-spacing:0;line-height:1.2;font-size:clamp(22px,3.4vw,28px);margin:4px 0 12px;text-wrap:balance}
+.verdict ul{margin:0;padding-left:18px;color:var(--mu);font-size:15px}
+.verdict li{margin:4px 0;max-width:60ch}
+.verdict li.warn{color:var(--ink)}
+.verdict li.warn::marker{color:var(--ac)}
+.hero{text-align:right}
+.hero .big{font-size:clamp(48px,9vw,72px);font-variant-numeric:tabular-nums}
+.hero span{display:block;font-size:13px;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.st{background:var(--sf);border-radius:14px;padding:12px 14px}
+.st b{display:block;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.st span{font-size:13px;color:var(--mu)}
+.sec{margin-top:34px}
+.sec>p.help{color:var(--mu);font-size:15px;margin:4px 0 14px;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--ln);background:var(--cd);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.controls{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--ac-ink)}
+.ctl small{display:block;color:var(--mu);font-size:13px;margin-top:2px;max-width:70ch;text-wrap:pretty}
+input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--ac);min-height:28px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--sf);border-radius:12px;padding:4px;margin-top:8px}
+.seg button{min-height:40px;padding:6px 14px;border-radius:9px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--cd);box-shadow:0 1px 3px #0003}
+.full{grid-column:1/-1}
+.chart h3{font-family:Sora,system-ui,sans-serif;font-weight:600;font-size:19px;margin:0}
+.chart .deck{color:var(--mu);font-size:14px;margin:2px 0 10px;max-width:70ch;text-wrap:pretty}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:Sora,system-ui,sans-serif;paint-order:stroke;stroke:var(--cd);stroke-width:4px;stroke-linejoin:round}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .12s}
+.chart{position:relative}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+details{background:var(--sf);border-radius:14px;padding:12px 16px;margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details ul{margin:8px 0 4px;padding-left:18px;color:var(--mu);font-size:15px}
+details li{margin:4px 0;max-width:68ch}
+.foot{border-top:1px solid var(--ln);margin-top:3rem;padding-top:1.2rem;color:var(--mu);font-size:.92rem;line-height:1.55}
+.more{margin-top:1.4rem}
+.more .lead{color:var(--ink);font-weight:600;margin-bottom:.5rem}
+.more a.app{display:flex;align-items:center;gap:.65rem;padding:.45rem 0;text-decoration:none;min-height:44px}
+.more a.app:hover .q,.more a.app:focus-visible .q{text-decoration:underline}
+.more .dot{width:.7rem;height:.7rem;border-radius:50%;flex:none}
+@media(max-width:700px){.verdict{grid-template-columns:minmax(0,1fr)}.hero{text-align:left}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast"><a href="https://github.com/ekene-ok">Ekene Okafor</a><span>Revenue Growth &amp; Strategy Projects</span></div>
+
+  <p class="eyebrow">Pay-over-time launch simulator</p>
+  <h1>Who should we approve in a new country?</h1>
+  <p class="lede">Marlow Pay is a made-up Canadian company that lets shoppers split a purchase into smaller payments. It is launching in Australia with a risk score built on Canadian customers. Change the approval rule and the assumptions to see what happens to profit, losses and early warnings.</p>
+
+  <section class="card verdict" aria-live="polite">
+    <div>
+      <p class="lab">With these settings</p>
+      <h2 id="vHead"></h2>
+      <ul id="vList"></ul>
+    </div>
+    <div class="hero"><span>Profit per 1,000 applications</span><b class="big" id="vBig"></b><span id="vSub"></span></div>
+  </section>
+  <div class="stats" id="stats"></div>
+
+  <section class="sec">
+    <h2>Start from a scenario</h2>
+    <p class="help">Each one sets the controls below. The first matches the launch test in the project.</p>
+    <div class="chips" id="presets" role="group" aria-label="Scenarios"></div>
+
+    <div class="card controls" id="controls">
+      <div class="ctl full">
+        <label for="cutoff">Approve when predicted risk is under <output id="o-cutoff"></output></label>
+        <small>Predicted risk is the score's estimate of the chance a customer stops paying within a year</small>
+        <input type="range" id="cutoff" min="1" max="15" step="0.5">
+      </div>
+      <div class="ctl full">
+        <span style="font-weight:600;font-size:15px">Rule for newcomers to credit</span>
+        <small>Newcomers have few records with Australian credit bureaus</small>
+        <div class="seg" id="newcomerRule" role="group" aria-label="Rule for newcomers">
+          <button data-v="same">Same rule as everyone</button>
+          <button data-v="strict">Strict rule (under 4%)</button>
+          <button data-v="corrected">Correct their score first</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label for="newcomerFactor">How far the score is off for newcomers <output id="o-newcomerFactor"></output></label>
+        <small>Actual defaults divided by what the score said. Established customers stay at 1.1 times</small>
+        <input type="range" id="newcomerFactor" min="1" max="3" step="0.1">
+      </div>
+      <div class="ctl">
+        <label for="newcomerShare">Newcomers among applicants <output id="o-newcomerShare"></output></label>
+        <small>A new market starts with many people the bureaus barely know</small>
+        <input type="range" id="newcomerShare" min="10" max="70" step="5">
+      </div>
+      <div class="ctl">
+        <label for="fundingRate">Cost of the money lent <output id="o-fundingRate"></output></label>
+        <small>Yearly interest Marlow Pay pays to fund its loans</small>
+        <input type="range" id="fundingRate" min="3" max="12" step="0.5">
+      </div>
+      <div class="ctl">
+        <label for="recovery">Collections get back <output id="o-recovery"></output></label>
+        <small>Share of an unpaid balance recovered after a customer stops paying</small>
+        <input type="range" id="recovery" min="0" max="40" step="2">
+      </div>
+      <div class="ctl full">
+        <label for="appsPerMonth">Applications a month <output id="o-appsPerMonth"></output></label>
+        <small>Only changes the yearly total, since every other number is per application</small>
+        <input type="range" id="appsPerMonth" min="2000" max="50000" step="1000">
+      </div>
+    </div>
+  </section>
+
+  <section class="sec grid2">
+    <div class="card chart" id="c1"><h3 id="c1t"></h3><p class="deck">Profit per 1,000 applications at each approval cutoff (predicted risk), with these assumptions. Tap the chart to try a cutoff</p><svg id="c1s" role="img"></svg><div class="tip" id="tip1"></div></div>
+    <div class="card chart" id="c2"><h3 id="c2t"></h3><p class="deck">Average profit on each loan by risk group, before credit checks. Faded rows are groups your rule declines</p><svg id="c2s" role="img"></svg></div>
+  </section>
+
+  <section class="sec">
+    <h2>How this works</h2>
+    <details><summary>What the simulator calculates</summary><ul>
+      <li>Each applicant gets a predicted risk from the Canadian score. The rule approves anyone below the cutoff</li>
+      <li>Actual risk is the score times how far it is off: 1.1 times for established customers, and the slider value for newcomers</li>
+      <li>Each loan earns a merchant fee (5.5% on Pay in 4, 3% on monthly plans) plus interest on monthly plans (19% a year)</li>
+      <li>Costs are the money lent, servicing at $1.40 a loan, credit checks at $1.10 an application, and losses when customers stop paying</li>
+      <li>Profit here is before marketing, staff and overheads</li>
+    </ul></details>
+    <details><summary>The early warning</summary><ul>
+      <li>In the launch test, 53% of customers who missed their first payment later stopped paying, against 2% of everyone else</li>
+      <li>A group missing more than 10% of first payments is likely losing money, and that shows up within weeks instead of a year</li>
+      <li>The simulator flags newcomers when their expected miss rate passes that line</li>
+    </ul></details>
+    <details><summary>Where the numbers come from</summary><ul>
+      <li>All data is made up, with known effects planted, so it shows the method and not what real Australian customers will do</li>
+      <li>The simulator works out average results directly. It lands within a few percent of the 60,000-applicant test in the project</li>
+      <li>The <a href="https://github.com/ekene-ok/bnpl-launch-economics">full analysis</a> has the test, the queries and a <a href="https://github.com/ekene-ok/bnpl-launch-economics/blob/main/docs/weekly_launch_review.md">weekly launch review</a> guide</li>
+    </ul></details>
+  </section>
+
+  <div class="foot">Made by Ekene Okafor. Read the <a href="https://github.com/ekene-ok/bnpl-launch-economics">full analysis on GitHub</a>, or <a href="https://linkedin.com/in/cnokafor">connect on LinkedIn</a>.<br>All data is made up.
+    <div class="more"><div class="lead">More projects</div>
+      <a class="app" href="https://health-ad-compliance-checker.streamlit.app/"><span class="dot" style="background:#7048b6"></span><span class="q">Will this health ad pass?</span></a>
+      <a class="app" href="https://customer-roi-model.streamlit.app/"><span class="dot" style="background:#087349"></span><span class="q">What is the software worth to this customer?</span></a>
+      <a class="app" href="https://ekene-market-entry.streamlit.app/"><span class="dot" style="background:#c94f86"></span><span class="q">Should a delivery app launch in Atlantic Canada?</span></a>
+      <a class="app" href="https://ekene-uplift-targeting.streamlit.app/"><span class="dot" style="background:#e0612e"></span><span class="q">Is personalised targeting worth it?</span></a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { DEFAULTS, simulate, groups, sweep, TRIGGER } from "./model.js";
+
+const $ = (id) => document.getElementById(id);
+const money = (v) => (v < 0 ? "-$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+const short = (v) => {
+  const a = Math.abs(v), s = v < 0 ? "-$" : "$";
+  return a >= 1e6 ? `${s}${(a / 1e6).toFixed(2)}M` : a >= 1e3 ? `${s}${Math.round(a / 1e3)}K` : `${s}${Math.round(a)}`;
+};
+const pct = (v, d = 0) => `${(v * 100).toFixed(d)}%`;
+
+// Sliders show percentages; the model takes shares
+const SLIDERS = {
+  cutoff: { scale: 100, fmt: (v) => `${v.toFixed(1).replace(".0", "")}%` },
+  newcomerFactor: { scale: 1, fmt: (v) => `${v.toFixed(1)} times` },
+  newcomerShare: { scale: 100, fmt: (v) => `${Math.round(v)}%` },
+  fundingRate: { scale: 100, fmt: (v) => `${v.toFixed(1).replace(".0", "")}%` },
+  recovery: { scale: 100, fmt: (v) => `${Math.round(v)}%` },
+  appsPerMonth: { scale: 1, fmt: (v) => Math.round(v).toLocaleString("en-US") },
+};
+const PRESETS = {
+  "As tested": {},
+  "Funding costs rise": { fundingRate: 0.11 },
+  "Score rebuilt locally": { newcomerFactor: 1.1 },
+  "Tougher market": { newcomerFactor: 2.5, newcomerShare: 0.55, recovery: 0.08 },
+};
+let state = { ...DEFAULTS };
+
+function syncControls() {
+  for (const [k, { scale, fmt }] of Object.entries(SLIDERS)) {
+    $(k).value = state[k] * scale;
+    $(`o-${k}`).textContent = fmt(state[k] * scale);
+  }
+  for (const b of $("newcomerRule").children) b.setAttribute("aria-pressed", b.dataset.v === state.newcomerRule);
+  for (const b of $("presets").children) {
+    const p = { ...DEFAULTS, ...PRESETS[b.textContent] };
+    const same = (a, b2) => a === b2 || (typeof a === "number" && Math.abs(a - b2) < 1e-9);
+    b.setAttribute("aria-pressed", Object.keys(DEFAULTS).every((k) => same(state[k], p[k])));
+  }
+}
+
+function render() {
+  syncControls();
+  const r = simulate(state), sw = sweep(state), g = groups(state);
+  const best = sw.best, gain = best.profit - r.profit;
+  const atBest = gain < 20;
+
+  $("vBig").textContent = money(r.profit);
+  $("vSub").textContent = `${short(r.yearlyProfit)} a year at ${state.appsPerMonth.toLocaleString("en-US")} applications a month`;
+  $("vHead").textContent = r.profit < 0 ? "This setup loses money"
+    : atBest ? `Your ${pct(state.cutoff, 1).replace(".0", "")} cutoff is the best choice here`
+    : `Move the cutoff to ${pct(best.cutoff, 1).replace(".0", "")} to earn more`;
+
+  const items = [];
+  if (!atBest) items.push([`A ${pct(best.cutoff, 1).replace(".0", "")} cutoff would add about ${money(gain)} per 1,000 applications, or ${short(gain / 1000 * state.appsPerMonth * 12)} a year`, false]);
+  items.push([`Approves ${pct(r.approvalRate)} of applicants and loses ${pct(r.lossRate, 1)} of every dollar lent`, false]);
+  const losers = g.filter((x) => x.approvedShare > 0.01 && x.profitPerLoan < 0);
+  if (losers.length) items.push([`${losers.length === 1 ? "One group" : `${losers.length} groups`} you approve lose${losers.length === 1 ? "s" : ""} money on each loan: ${losers.map((x) => `${x.name.toLowerCase()} ${x.newcomer ? "newcomers" : "established customers"}`).join(", ")}`, true]);
+  if (r.newcomerMissRate > TRIGGER) items.push([`Approved newcomers would miss about ${pct(r.newcomerMissRate, 1)} of first payments, above the 10% warning line`, true]);
+  else items.push([`Approved newcomers would miss about ${pct(r.newcomerMissRate, 1)} of first payments, under the 10% warning line`, false]);
+  $("vList").innerHTML = items.map(([t, w]) => `<li class="${w ? "warn" : ""}">${t}</li>`).join("");
+
+  $("stats").innerHTML = [
+    [pct(r.approvalRate), "of applicants approved"],
+    [pct(r.lossRate, 1), "of money lent is lost"],
+    [short(r.lent), "lent per 1,000 applications"],
+    [pct(r.newcomerMissRate, 1), "newcomer first payments missed"],
+  ].map(([b, s]) => `<div class="st"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  drawSweep(sw, r);
+  drawGroups(g);
+}
+
+// Chart 1: profit across cutoffs, one line, the chosen rule highlighted
+function drawSweep(sw, r) {
+  const svg = $("c1s"), W = Math.max(300, $("c1").clientWidth - 56), H = W < 500 ? 240 : 280;
+  const m = { l: 8, r: 70, t: 26, b: 34 };
+  const ys = sw.pts.map((p) => p.profit), lo = Math.min(0, ...ys), hi = Math.max(...ys) * 1.12;
+  const x = (c) => m.l + (c - 0.01) / 0.14 * (W - m.l - m.r), y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const path = sw.pts.map((p, i) => `${i ? "L" : "M"}${x(p.cutoff).toFixed(1)},${y(p.profit).toFixed(1)}`).join("");
+  const cx = x(state.cutoff), cy = y(r.profit), bx = x(sw.best.cutoff), by = y(sw.best.profit);
+  const ticks = [0.02, 0.04, 0.07, 0.10, 0.12, 0.15];
+  const same = Math.abs(sw.best.cutoff - state.cutoff) < 0.003;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("aria-label", `Profit per 1,000 applications peaks at a ${pct(sw.best.cutoff, 1)} cutoff`);
+  svg.innerHTML = `
+    <line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ln)"/>
+    <text x="${W - m.r + 6}" y="${y(0) + 4}" font-size="12" fill="var(--mu)">$0</text>
+    ${ticks.map((t) => `<text x="${x(t)}" y="${H - 10}" font-size="12" fill="var(--mu)" text-anchor="middle">${pct(t)}</text>`).join("")}
+    <path d="${path}" fill="none" stroke="var(--ctx)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${same ? "" : `<circle cx="${bx}" cy="${by}" r="5" fill="var(--cd)" stroke="var(--mu)" stroke-width="2"/>
+      <text x="${bx}" y="${Math.abs(bx - cx) < 120 ? by + 22 : by - 12}" font-size="12" fill="var(--mu)" text-anchor="${Math.abs(bx - cx) < 120 ? (bx < cx ? "end" : "start") : "middle"}">Best ${money(sw.best.profit)}</text>`}
+    <line x1="${cx}" x2="${cx}" y1="${cy}" y2="${y(lo)}" stroke="var(--ac)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="${cx}" cy="${cy}" r="7" fill="var(--ac)" stroke="var(--cd)" stroke-width="2"/>
+    ${!same && Math.abs(bx - cx) < 120
+      ? `<text x="${bx < cx ? cx + 12 : cx - 12}" y="${cy - 8}" font-size="13" font-weight="600" fill="var(--ink)" text-anchor="${bx < cx ? "start" : "end"}">Your rule ${money(r.profit)}</text>`
+      : `<text x="${cx}" y="${cy - 14}" font-size="13" font-weight="600" fill="var(--ink)" text-anchor="${cx > W - 120 ? "end" : cx < 90 ? "start" : "middle"}">Your rule ${money(r.profit)}</text>`}
+    <line id="hair" y1="${m.t}" y2="${H - m.b}" stroke="var(--mu)" stroke-width="1" opacity="0"/>
+    <rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" id="hit"/>`;
+  $("c1t").textContent = same ? `Profit peaks at your ${pct(sw.best.cutoff, 1).replace(".0", "")} cutoff`
+    : `Profit peaks at a ${pct(sw.best.cutoff, 1).replace(".0", "")} cutoff, not ${pct(state.cutoff, 1).replace(".0", "")}`;
+  const tip = $("tip1"), hair = svg.querySelector("#hair"), hit = svg.querySelector("#hit");
+  const move = (e) => {
+    const b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width;
+    const p = sw.pts.reduce((a, q) => (Math.abs(x(q.cutoff) - px) < Math.abs(x(a.cutoff) - px) ? q : a));
+    hair.setAttribute("x1", x(p.cutoff)); hair.setAttribute("x2", x(p.cutoff)); hair.setAttribute("opacity", 1);
+    tip.textContent = `Cutoff ${pct(p.cutoff, 1)}: ${money(p.profit)}`;
+    tip.style.left = `${28 + x(p.cutoff) * b.width / W - 60}px`; tip.style.top = `${70 + y(p.profit) * b.height / H}px`; tip.style.opacity = 1;
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => { tip.style.opacity = 0; hair.setAttribute("opacity", 0); });
+  hit.addEventListener("click", (e) => {
+    const b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * W / b.width;
+    const p = sw.pts.reduce((a, q) => (Math.abs(x(q.cutoff) - px) < Math.abs(x(a.cutoff) - px) ? q : a));
+    state.cutoff = Math.round(p.cutoff * 200) / 200; render();
+  });
+}
+
+// Chart 2: profit per loan by group, losing groups in the accent colour
+function drawGroups(g) {
+  const svg = $("c2s"), W = Math.max(300, $("c2").clientWidth - 56), narrow = W < 520;
+  const rowH = 38, labW = narrow ? 150 : 230, H = g.length * rowH + 8;
+  const vals = g.map((d) => d.profitPerLoan), lo = Math.min(0, ...vals), hi = Math.max(...vals);
+  const pad = lo < 0 ? 52 : 0, plotW = W - labW - 60 - pad;
+  const span = hi - lo, x0 = labW + pad + (lo < 0 ? (-lo / span) * plotW : 0);
+  const sx = (v) => (v / span) * plotW;
+  const losers = g.filter((d) => d.approvedShare > 0.01 && d.profitPerLoan < 0).length;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("aria-label", `${losers} approved groups lose money on each loan`);
+  svg.innerHTML = g.map((d, i) => {
+    const yy = i * rowH + 6, v = d.profitPerLoan, w = Math.abs(sx(v)), bx = v >= 0 ? x0 : x0 - w;
+    const on = d.approvedShare > 0.01, fill = v < 0 ? "var(--ac)" : "var(--ctx)";
+    const label = narrow ? `${d.name.replace(" risk", "")}, ${d.newcomer ? "new" : "est."}` : `${d.name}, ${d.newcomer ? "newcomers" : "established"}`;
+    const vx = v >= 0 ? bx + w + 6 : bx - 6;
+    return `<g opacity="${on ? 1 : 0.38}"><title>${d.name}, ${d.newcomer ? "newcomers" : "established customers"}: ${money(v)} a loan, ${pct(d.missRate)} miss the first payment${on ? "" : " (declined by your rule)"}</title>
+      <text x="${labW - 10}" y="${yy + 17}" font-size="13" fill="var(--${v < 0 && on ? "ink" : "mu"})" text-anchor="end">${label}</text>
+      <rect x="${bx}" y="${yy + 4}" width="${Math.max(w, 1.5)}" height="20" rx="4" fill="${fill}"/>
+      <text x="${vx}" y="${yy + 18}" font-size="13" fill="var(--${v < 0 ? "ink" : "mu"})" text-anchor="${v >= 0 ? "start" : "end"}">${money(v)}</text></g>`;
+  }).join("") + `<line x1="${x0}" x2="${x0}" y1="0" y2="${H}" stroke="var(--ln)"/>`;
+  $("c2t").textContent = losers === 0 ? "Every group you approve makes money on each loan"
+    : losers === 1 ? "One group you approve loses money on each loan" : `${losers} groups you approve lose money on each loan`;
+}
+
+// Wire up controls
+for (const k of Object.keys(SLIDERS)) $(k).addEventListener("input", (e) => { state[k] = +e.target.value / SLIDERS[k].scale; render(); });
+for (const b of $("newcomerRule").children) b.addEventListener("click", () => { state.newcomerRule = b.dataset.v; render(); });
+$("presets").innerHTML = Object.keys(PRESETS).map((n) => `<button>${n}</button>`).join("");
+for (const b of $("presets").children) b.addEventListener("click", () => { state = { ...DEFAULTS, ...PRESETS[b.textContent] }; render(); });
+let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(render, 120); });
+render();
+</script>
+</body>
+</html>
