@@ -1,0 +1,3 @@
+history,loans,predicted_default_rate,actual_default_rate,actual_vs_predicted
+Established credit history,24610,0.03856034538805354,0.04388459975619667,1.1380758993355038
+Little local credit history,15013,0.041646473056684154,0.08412708985545861,2.02002915687374
