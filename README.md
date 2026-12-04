@@ -135,6 +135,7 @@ To open the simulator locally, run `python -m http.server` inside `docs/` and vi
 | `src/make_charts.py`, `src/brand_style.py` | Charts in light and dark |
 | `results/` | Every number in this README |
 | `docs/index.html`, `docs/model.js` | The live simulator (GitHub Pages), which works out average results directly from the same assumptions |
+| `index.html` | Sends visitors from the site root to the simulator |
 | `docs/weekly_launch_review.md` | The weekly metric review for a new market |
 | `tests/` | Checks that the pipeline reproduces the headline numbers |
 
