@@ -2,6 +2,8 @@
 
 **In one line:** the middle of three approval rules made 29% more profit per application than the strictest. A missed first payment warned of most losses months early.
 
+**Try it:** [the live simulator](https://ekene-ok.github.io/bnpl-launch-economics/) lets you change the approval rule and the assumptions.
+
 Marlow Pay is a made-up Canadian company that lets shoppers split a purchase into smaller payments. In its first six months in Australia, 60,000 applicants were each randomly given one of three approval rules. I followed every loan for a year.
 
 ## What I found
@@ -121,6 +123,8 @@ python src/make_charts.py && CHART_THEME=dark python src/make_charts.py
 python -m pytest tests
 ```
 
+To open the simulator locally, run `python -m http.server` inside `docs/` and visit http://localhost:8000.
+
 ### Repo contents
 
 | Path | What it holds |
@@ -130,11 +134,12 @@ python -m pytest tests
 | `src/run_analysis.py` | Runs the queries, bootstrap ranges and the early-warning trigger |
 | `src/make_charts.py`, `src/brand_style.py` | Charts in light and dark |
 | `results/` | Every number in this README |
+| `docs/index.html`, `docs/model.js` | The live simulator (GitHub Pages), which works out average results directly from the same assumptions |
 | `docs/weekly_launch_review.md` | The weekly metric review for a new market |
 | `tests/` | Checks that the pipeline reproduces the headline numbers |
 
 ### Tools
 
-Python (pandas, NumPy), DuckDB SQL, matplotlib, pytest
+Python (pandas, NumPy), DuckDB SQL, matplotlib, pytest, and plain HTML, CSS and JavaScript for the simulator
 
 </details>
