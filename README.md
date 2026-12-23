@@ -1,17 +1,17 @@
 # Who should a pay-over-time lender approve when it launches in a new country?
 
-**In one line:** the middle of three approval rules made 29% more profit per application than the strictest. A missed first payment warned of most losses months early.
+**In one line:** the middle of three approval rules made 29% more profit per application than the strictest. And if someone misses their first payment, that's your warning, months before most losses show up.
 
 **Try it:** [the live simulator](https://ekene-ok.github.io/bnpl-launch-economics/) lets you change the approval rule and the assumptions.
 
-Marlow Pay is a made-up Canadian company that lets shoppers split a purchase into smaller payments. In its first six months in Australia, 60,000 applicants were each randomly given one of three approval rules. I followed every loan for a year.
+Marlow Pay is a made-up Canadian company that lets shoppers split a purchase into smaller payments. In its first six months in Australia, 60,000 people applied, and each one was randomly given one of three approval rules. I followed every loan for a year to see which rule made the most money.
 
 ## What I found
 
-- **The middle rule won.** It approved 69% of applicants and made 29% more per application than the strict rule and 25% more than the loose one, in both halves of the test
-- **Lending more earned less.** The loose rule lent 28% more, but losses rose from 3.3% to 4.4% of each dollar lent
-- **The Canadian score misjudged newcomers.** For people with little Australian credit history, defaults ran twice what the score said. Middle-risk newcomers earned nothing
-- **A missed first payment is an early warning.** 53% of those loans defaulted, against 2% of the rest, and they caused 67% of all losses
+- **The middle rule won.** It approved 69% of applicants. It made 29% more per application than the strict rule and 25% more than the loose one, in both halves of the test
+- **Lending more made less.** The loose rule lent 28% more, but losses went from 3.3% to 4.4% of every dollar lent
+- **The Canadian score got newcomers wrong.** For people with little credit history in Australia, defaults were twice what the score said. The middle-risk ones earned nothing
+- **Watch the first payment.** When someone missed it, 53% of those loans defaulted, compared to 2% of the rest. They caused 67% of all losses
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/01_profit_by_rule_dark.png">
@@ -29,13 +29,13 @@ Marlow Pay is a made-up Canadian company that lets shoppers split a purchase int
 
 ## What I'd do
 
-1. **Use the middle rule:** approve when predicted risk is under 7%
-2. **Hold newcomers to the strict rule** until the score is rebuilt on Australian loans. This gives up 17% of loans that earned nothing
-3. **Watch first payments in the [weekly review](docs/weekly_launch_review.md).** A group missing more than 10% for two weeks is likely losing money
+1. **Go with the middle rule** and approve when the predicted risk is under 7%
+2. **Keep newcomers on the strict rule** until the score is rebuilt on Australian loans. You give up 17% of loans, but those earned nothing
+3. **Look at first payments in the [weekly review](docs/weekly_launch_review.md).** If more than 10% of a group misses theirs two weeks in a row, that group is likely losing money
 
 ## Why it matters
 
-At 10,000 applications a month, the middle rule earns about \$268K more a year than the strict rule (likely \$122K to \$420K). Waiting a year for losses to show means a year of lending to groups that lose money.
+At 10,000 applications a month, the middle rule makes about \$268K more a year than the strict one (likely \$122K to \$420K). If you wait a year for losses to show up, you've spent that year lending to groups that lose money.
 
 ## Words used here
 
