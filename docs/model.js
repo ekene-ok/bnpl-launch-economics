@@ -74,7 +74,7 @@ function cutoffFor(newcomer, s) {
 // Results per 1,000 applications for a full set of settings
 export function simulate(settings) {
   const s = { ...DEFAULTS, ...settings };
-  const out = { approved: 0, lent: 0, losses: 0, profit: -1000 * CREDIT_CHECK, newcomerMiss: 0, newcomerLoans: 0 };
+  const out = { approved: 0, defaults: 0, lent: 0, losses: 0, profit: -1000 * CREDIT_CHECK, newcomerMiss: 0, newcomerLoans: 0 };
   for (const newcomer of [true, false]) {
     const share = newcomer ? s.newcomerShare : 1 - s.newcomerShare;
     const factor = newcomer ? s.newcomerFactor : s.establishedFactor;
@@ -82,7 +82,7 @@ export function simulate(settings) {
     for (const [score, w] of BINS[newcomer]) {
       if (score >= cut) continue;
       const p = Math.min(score * factor, 0.95), e = loanEconomics(p, s), n = 1000 * share * w;
-      out.approved += n; out.lent += n * e.amount; out.losses += n * e.loss; out.profit += n * e.profit;
+      out.approved += n; out.defaults += n * p; out.lent += n * e.amount; out.losses += n * e.loss; out.profit += n * e.profit;
       if (newcomer) { out.newcomerLoans += n; out.newcomerMiss += n * (MISS_IF_DEFAULT * p + MISS_IF_REPAID * (1 - p)); }
     }
   }
